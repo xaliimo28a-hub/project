@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <title>Pizza & Chicken Ordering System</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial; background: #fdf1e7; text-align: center; padding: 20px; }
+        .container { background: white; max-width: 600px; margin: auto; padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        
+        h2 { color: #333; margin-bottom: 20px; }
+        label { display: block; text-align: left; margin-left: 5%; font-weight: bold; margin-top: 15px; color: #555; }
+        select, input { width: 90%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #ddd; font-size: 16px; outline: none; }
+
+        .grid-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 90%; margin: 10px auto; }
+        .option-card { border: 2px solid #eee; padding: 12px; border-radius: 12px; cursor: pointer; transition: 0.3s; background: #fafafa; }
+        .option-card.active { border-color: #ff6f61; background: #fff5f4; }
+        .option-card b { display: block; color: #ff6f61; }
+
+        button { width: 90%; padding: 15px; background-color: #ff6f61; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        button:hover { background-color: #ff4c3b; }
+
+        #result { margin-top: 20px; font-size: 16px; padding: 15px; border-radius: 10px; display: none; text-align: left; }
+        ul { text-align: left; padding-left: 20px; }
+        li { margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Pizza & Chicken Ordering</h2>
+
+    <label>Dooro Dalabkaaga:</label>
+    <select id="productType">
+        <option value="20.00">Hilib Pizza - $20.00</option>
+        <option value="18.00">Chicken Pizza - $18.00</option>
+        <option value="15.00">Malaya Pizza - $15.00</option>
+        <option value="10.00">Chicken Single - $10.00</option>
+        <option value="18.00">Chicken Family - $18.00</option>
+    </select>
+
+    <label>Cabbirka (Size):</label>
+    <select id="pizzaSize">
+        <option value="0">Small (Free)</option>
+        <option value="2.40">Medium (+$2.40)</option>
+        <option value="5.40">Large (+$5.40)</option>
+    </select>
+
+    <label>Wixii Dheeraad ah (Addons):</label>
+    <div class="grid-options">
+        <div class="option-card" onclick="toggleAddon(this, 'Extra Cheese', 1.00)">Extra Cheese <b>$1.00</b></div>
+        <div class="option-card" onclick="toggleAddon(this, 'Extra Chicken', 1.00)">Extra Chicken <b>$1.00</b></div>
+        <div class="option-card" onclick="toggleAddon(this, 'Extra Peperoni', 1.00)">Extra Peperoni <b>$1.00</b></div>
+        <div class="option-card" onclick="toggleAddon(this, 'Extra Pineapple', 0.50)">Extra Pineapple <b>$0.50</b></div>
+    </div>
+
+    <label>Dooro Degmadaada:</label>
+    <select id="location">
+        <option value="2">Cabdiaziz - $2</option>
+        <option value="2">Bondhere - $2</option>
+        <option value="2">Daynile - $2</option>
+        <option value="2">Dharashey - $2</option>
+        <option value="3">Hamar-Jajab - $3</option>asa
+        <option value="3">Hamar-Weyne - $3</option>
+        <option value="0">Hodan - Free</option>
+        <option value="2">Howl-Wadaag - $2</option>
+        <option value="2">Huriwaa - $2</option>
+        <option value="2">Kaxda - $2</option>
+        <option value="2">Karaan - $2</option>
+        <option value="2">Shangaani - $2</option>
+        <option value="2">Shibis - $2</option>
+        <option value="2">Waaberi - $2</option>
+        <option value="2">Wadajir - $2</option>
+        <option value="2">Warta-Nabadda - $2</option>
+        <option value="2">Yaqshid - $2</option>
+    </select>
+
+    <label>Tirada (Quantity):</label>
+    <input type="number" id="quantity" min="1" value="1">
+
+    <label>PIN-ka Gaarka ah:</label>
+    <input type="password" id="pin" placeholder="Geli PIN-kaaga">
+
+    <button onclick="placeOrder()">Xisaabi & Dalbo</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const correctPin = "2323";
+    const addonsSelected = [];
+    const orders = []; // Array to store multiple orders
+
+    function toggleAddon(el, name, price) {
+        el.classList.toggle('active');
+        const index = addonsSelected.findIndex(a => a.name === name);
+        if (el.classList.contains('active')) {
+            if (index === -1) addonsSelected.push({name, price});
+        } else {
+            if (index !== -1) addonsSelected.splice(index, 1);
+        }
+    }
+
+    function placeOrder() {
+        const basePrice = parseFloat(document.getElementById("productType").value);
+        const sizePrice = parseFloat(document.getElementById("pizzaSize").value);
+        const deliveryFee = parseFloat(document.getElementById("location").value);
+        const qty = parseInt(document.getElementById("quantity").value);
+        const pin = document.getElementById("pin").value;
+        const resultDiv = document.getElementById("result");
+
+        // PIN validation
+        if (pin !== correctPin) {
+            resultDiv.style.display = "block";
+            resultDiv.style.background = "#fee";
+            resultDiv.style.color = "red";
+            resultDiv.innerHTML = "❌ PIN khaldan! Fadlan iska hubi.";
+            return;
+        }
+
+        // Addons total
+        const addonTotal = addonsSelected.reduce((sum, a) => sum + a.price, 0);
+
+        // Total for this order
+        const total = ((basePrice + sizePrice + addonTotal) * qty) + deliveryFee;
+
+        // Store order
+        const order = {
+            product: document.getElementById("productType").selectedOptions[0].text,
+            size: document.getElementById("pizzaSize").selectedOptions[0].text,
+            addons: [...addonsSelected],
+            deliveryFee,
+            qty,
+            total
+        };
+        orders.push(order);
+
+        // Display all orders
+        displayOrders();
+
+        // Reset selections
+        addonsSelected.length = 0;
+        document.querySelectorAll('.option-card').forEach(el => el.classList.remove('active'));
+        document.getElementById("quantity").value = 1;
+        document.getElementById("pin").value = '';
+    }
+
+    function displayOrders() {
+        const resultDiv = document.getElementById("result");
+        resultDiv.style.display = "block";
+        resultDiv.style.background = "#e8f5e9";
+        resultDiv.style.color = "#2e7d32";
+
+        let html = `<b>Dalabyadaada:</b><ul>`;
+        let grandTotal = 0;
+        orders.forEach((o, i) => {
+            grandTotal += o.total;
+            html += `<li>
+                <b>Order ${i+1}:</b> ${o.product}, ${o.size}, Qty: ${o.qty}, Addons: ${o.addons.map(a=>a.name).join(", ") || "None"}, Delivery: $${o.deliveryFee.toFixed(2)}, Total: $${o.total.toFixed(2)}
+            </li>`;
+        });
+        html += `</ul><hr><b>Total Guud: $${grandTotal.toFixed(2)}</b>`;
+        resultDiv.innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
+
+     
